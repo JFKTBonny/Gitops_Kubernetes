@@ -7,7 +7,7 @@ Build manifests from a kustomization
 
 Example:
 
-        kustomize build overlays/development
+        kustomize build Kustomize/overlays/development
 
 
 Apply manifests directly to a cluster (via kubectl)
@@ -17,7 +17,7 @@ Apply manifests directly to a cluster (via kubectl)
 
 Example:
 
-        kubectl apply -k overlays/staging
+        kubectl apply -k Kustomize/overlays/staging
 
 
 Delete resources defined in a kustomization
@@ -28,17 +28,17 @@ Delete resources defined in a kustomization
 
 View final YAML without applying:
 
-        kustomize build overlays/development | less
+        kustomize build Kustomize/overlays/development | less
 
 
 Validate YAML with kubectl:
 
-        kustomize build overlays/development | kubectl apply --dry-run=client -f -
+        kustomize build Kustomize/overlays/development | kubectl apply --dry-run=client -f -
 
 
 Compare environments (e.g., dev vs staging):
 
-        diff <(kustomize build overlays/development) <(kustomize build overlays/staging)
+        diff <(kustomize build Kustomize/overlays/development) <(kustomize build Kustomize/overlays/staging)
 
 ### 🔹 Editing / Generating:
 
