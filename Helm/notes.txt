@@ -16,6 +16,7 @@ including any dependencies, facilitating their widespread distribution and reusa
        helm list --namespace gitops-kubernetes: to list the deployed helm chart...
        helm history gitops-k8s-deployments-helm --namespace gitops-kubernetes: to gather info about installed chart...
 
-NB: To upgrade the app image, you should change its value in values.yaml file and increment the appversion value in chart.yaml  file ,
+NB: To upgrade the app image, increment appVersion in Chart.yaml (CI publishes that tag to GHCR when it reaches main),
+     set the same newTag in gitops-k8s-deployments-kustomize/base/kustomization.yaml,
      and run the helm upgrade command:
           helm upgrade gitops-k8s-deployments-helm --namespace gitops-kubernetes  </path/to/te helm chart>    

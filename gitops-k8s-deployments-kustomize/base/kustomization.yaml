@@ -1,3 +1,7 @@
 resources:
   - deployment.yaml
   - service.yaml
+images:
+  # Keep newTag equal to appVersion in the Helm Chart.yaml.
+  - name: ghcr.io/jfktbonny/gitops-k8s-app
+    newTag: "2.0.0"
