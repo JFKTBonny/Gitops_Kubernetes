@@ -16,5 +16,5 @@ def datetime():
     return now.strftime("%Y-%m-%d %H:%M:%S\n")
 
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=80)
+    app.run(host='0.0.0.0', port=80)
 

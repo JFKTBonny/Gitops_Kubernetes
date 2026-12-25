@@ -1,0 +1,11 @@
+# TLS material and secrets
+*.key
+*.crt
+*.pem
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
