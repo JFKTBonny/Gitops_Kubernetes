@@ -19,3 +19,16 @@ spec:
         image: ghcr.io/jfktbonny/gitops-k8s-app
         ports:
         - containerPort: 80
+        # No traffic until the app responds.
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 80
+          periodSeconds: 5
+        # Restart the container if the app stops responding.
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 80
+          initialDelaySeconds: 5
+          periodSeconds: 10
