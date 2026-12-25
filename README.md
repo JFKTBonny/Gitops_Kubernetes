@@ -34,12 +34,3 @@ kubectl apply -k Kustomize/overlays/development
 
 1. Set the new version in both `appVersion` in `Helm/Chart.yaml` and `newTag` in `Kustomize/base/kustomization.yaml`.
 2. Merge to `main`. CI publishes the image with that tag, and never overwrites an existing one.
-
-## Moved folders
-
-| Old path | New path |
-|---|---|
-| `VCS/` | `app/` |
-| `gitops-k8s-deployments-kustomize/` | `Kustomize/` |
-| `Helm/gitops-k8s-deployments-helm/` | `Helm/` |
-| Notes in the root, `Notes/`, `Argo-CD/`, `Helm/` and `Kustomize/` | `docs/` |
