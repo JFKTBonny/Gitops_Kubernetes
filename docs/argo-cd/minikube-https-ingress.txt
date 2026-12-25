@@ -47,38 +47,36 @@ Argo CD on Minikube with Ingress + HTTPS (443) - Setup Guide
 
 5. Create Ingress resource
 --------------------------
-        Save as argocd-ingress.yaml:
-
-
+        Already in this repo as Argo-CD/argocd-ingress.yaml:
 
         apiVersion: networking.k8s.io/v1
         kind: Ingress
         metadata:
-        name: argocd-ingress
-        namespace: argocd
-        annotations:
+          name: argocd-ingress
+          namespace: argocd
+          annotations:
             nginx.ingress.kubernetes.io/backend-protocol: "HTTPS"
             nginx.ingress.kubernetes.io/ssl-redirect: "true"
         spec:
-        ingressClassName: nginx
-        tls:
-        - hosts:
+          ingressClassName: nginx
+          tls:
+          - hosts:
             - argo.local.example.com
             secretName: argocd-tls
-        rules:
-        - host: argo.local.example.com
+          rules:
+          - host: argo.local.example.com
             http:
-            paths:
-            - path: /
+              paths:
+              - path: /
                 pathType: Prefix
                 backend:
-                service:
+                  service:
                     name: argocd-server
                     port:
-                    number: 443
+                      number: 443
 
         Apply the ingress:
-        $ kubectl apply -f argocd-ingress.yaml -n argocd
+        $ kubectl apply -f Argo-CD/argocd-ingress.yaml -n argocd
 
 ---
 
