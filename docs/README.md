@@ -15,6 +15,8 @@ Run the commands in these notes from the repo root.
 ## Flux
 - [Notes](flux/notes.txt)
 - [Architecture](flux/architecture.txt)
+- [Installation](flux/installation.txt)
+- [Commands](flux/commands.txt)
 
 ## Helm
 - [Notes](helm/notes.txt)

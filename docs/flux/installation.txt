@@ -1,0 +1,129 @@
+============================================================
+Flux - Installation Guide
+============================================================
+
+Flux has two parts:
+        - the flux CLI, installed on your machine
+        - the Flux controllers, installed in the cluster by the CLI
+
+Flux has no built-in web UI: you work with the CLI and with YAML files stored in Git.
+
+You need a running cluster and cluster-admin rights on it.
+Each Flux release supports specific Kubernetes versions, listed here:
+        https://fluxcd.io/flux/installation/
+
+---
+
+1. Install the CLI
+------------------
+        Linux / macOS:
+        $ curl -s https://fluxcd.io/install.sh | sudo bash
+
+        Or with Homebrew:
+        $ brew install fluxcd/tap/flux
+
+        Check it:
+        $ flux --version
+
+        Bash completion (add this line to ~/.bashrc):
+        . <(flux completion bash)
+
+---
+
+2. Check the cluster
+--------------------
+        $ kubectl config current-context
+        $ flux check --pre
+
+---
+
+3. Install the controllers (choose A or B)
+------------------------------------------
+
+        A. Bootstrap (recommended, the GitOps way)
+
+        Installs the controllers, COMMITS their manifests to your GitHub repo,
+        and makes Flux manage itself from Git. It is safe to run again.
+
+        Create a GitHub token (PAT) with repo permissions, then:
+        $ read -rs GITHUB_TOKEN && export GITHUB_TOKEN
+        $ flux bootstrap github \
+            --owner=JFKTBonny \
+            --repository=Gitops_Kubernetes \
+            --branch=main \
+            --path=clusters/minikube \
+            --personal \
+            --private=false
+
+        By default Flux reads the repo with an SSH deploy key.
+        With --token-auth it uses your token instead and stores it in the cluster.
+
+        B. Controllers only (quick local test)
+
+        Writes nothing to Git, so Flux is not managed from the repo:
+        $ flux install
+
+---
+
+4. Verify
+---------
+        $ flux check
+        $ kubectl get pods -n flux-system
+
+        Expected controllers: source, kustomize, helm, notification
+
+---
+
+5. Deploy this repo
+-------------------
+        The image must already be published to GHCR and be public.
+
+        Tell Flux where the repo is:
+        $ flux create source git gitops-kubernetes \
+            --url=https://github.com/JFKTBonny/Gitops_Kubernetes \
+            --branch=main \
+            --interval=1m
+
+        Kustomize, development overlay (the overlay does not create its namespace):
+        $ kubectl create namespace gitops-k8s-kustomize-dev
+        $ flux create kustomization app-dev \
+            --source=GitRepository/gitops-kubernetes \
+            --path=./Kustomize/overlays/development \
+            --prune=true \
+            --wait=true \
+            --interval=5m
+
+        Helm chart:
+        $ flux create helmrelease app-helm \
+            --source=GitRepository/gitops-kubernetes \
+            --chart=./Helm \
+            --target-namespace=gitops-kubernetes \
+            --create-target-namespace=true \
+            --interval=5m
+
+        Check the result:
+        $ flux get all
+
+        To keep these objects in Git instead of creating them by hand, add --export
+        and commit the YAML under the bootstrap path:
+        $ mkdir -p clusters/minikube
+        $ flux create source git gitops-kubernetes \
+            --url=https://github.com/JFKTBonny/Gitops_Kubernetes \
+            --branch=main --interval=1m \
+            --export > clusters/minikube/source.yaml
+
+---
+
+6. Upgrade
+----------
+        Upgrade the CLI (step 1), then run the same command from step 3 again.
+
+---
+
+7. Uninstall
+------------
+        Removes the controllers, the Flux objects and the flux-system namespace.
+        Applications already deployed keep running:
+        $ flux uninstall
+
+NB: do not let Argo CD and Flux manage the same resources, they would compete with each other.

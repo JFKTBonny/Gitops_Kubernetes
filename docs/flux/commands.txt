@@ -1,0 +1,133 @@
+### 🔹 Basic Commands:
+
+Check the cluster before installing, then check the installation:
+
+        flux check --pre
+        flux check
+
+
+Show the client and controller versions:
+
+        flux version
+
+
+List everything Flux manages, in every namespace:
+
+        flux get all -A
+
+
+Help for any command:
+
+        flux create kustomization --help
+
+### 🔹 Sources (where Flux reads from):
+
+Add a Git repository:
+
+        flux create source git <name> --url=<https-url> --branch=main --interval=1m
+
+
+Add a Helm repository:
+
+        flux create source helm <name> --url=<https-url> --interval=1h
+
+
+List sources:
+
+        flux get sources all
+
+### 🔹 Deployments (what Flux applies):
+
+Deploy a Kustomize overlay or a folder of manifests:
+
+        flux create kustomization <name> --source=GitRepository/<source> --path=<./path> --prune=true --interval=5m
+
+
+Deploy a Helm chart stored in a Git repository:
+
+        flux create helmrelease <name> --source=GitRepository/<source> --chart=<./path> --target-namespace=<namespace> --create-target-namespace=true
+
+
+List deployments:
+
+        flux get kustomizations
+        flux get helmreleases
+
+### 🔹 Sync:
+
+Sync now instead of waiting for the interval:
+
+        flux reconcile source git <source>
+        flux reconcile kustomization <name> --with-source
+        flux reconcile helmrelease <name> --with-source
+
+
+Pause syncing (for example during manual debugging), then restart it:
+
+        flux suspend kustomization <name>
+        flux resume kustomization <name>
+
+### 🔹 Exploring / Debugging:
+
+Preview what would change in the cluster (run from the repo root, exits with 1 if there are changes):
+
+        flux diff kustomization <name> --path=<./path>
+
+
+Render the final YAML:
+
+        flux build kustomization <name> --path=<./path>
+
+
+Show errors from the controllers:
+
+        flux logs --all-namespaces --level=error
+
+
+Show recent events:
+
+        flux events
+
+
+List the resources created by a Kustomization:
+
+        flux tree kustomization <name>
+
+
+Find which Flux object manages a resource:
+
+        flux trace deployment <deployment-name> -n <namespace>
+
+### 🔹 Export / Delete:
+
+Generate YAML without touching the cluster (add --export to any create command):
+
+        flux create source git <name> --url=<https-url> --branch=main --export > source.yaml
+
+
+Export objects that already exist:
+
+        flux export source git --all
+        flux export kustomization --all
+
+
+Delete a Kustomization (with --prune=true this also deletes the resources it deployed):
+
+        flux delete kustomization <name>
+
+
+Remove Flux from the cluster (deployed applications keep running):
+
+        flux uninstall
+
+### ⚡ Quick mental model:
+
+        flux bootstrap → install Flux and manage it from Git.
+
+        flux create → declare a source or a deployment.
+
+        flux get → see the status.
+
+        flux reconcile → sync now.
+
+        flux logs / flux events → find out why something failed.
