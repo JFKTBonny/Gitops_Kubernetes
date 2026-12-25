@@ -1,0 +1,58 @@
+============================================================
+Argo CD - Managing several Applications
+============================================================
+
+An Application tells Argo CD what to deploy (repo + path) and where (cluster + namespace).
+With several of them, there are two common ways to manage them from Git.
+This repo has a placeholder for each. They create the same three Applications
+(app-dev, app-staging, app-helm), so use ONE of them, never both.
+
+---
+
+1. App of apps
+--------------
+        Argo-CD/app-of-apps/root.yaml        the parent, applied once by hand
+        Argo-CD/app-of-apps/applications/    one Application file per deployment
+
+        The parent watches the applications/ folder and creates what it finds there.
+
+        Start:            $ kubectl apply -f Argo-CD/app-of-apps/root.yaml
+        Add a deployment: commit a new file in applications/
+
+        Good for: a few apps that differ from each other.
+        Drawback: the files repeat a lot of the same YAML.
+
+---
+
+2. ApplicationSet
+-----------------
+        Argo-CD/applicationset/applicationset.yaml
+
+        One template plus a list. Argo CD creates one Application per list entry.
+
+        Start:            $ kubectl apply -f Argo-CD/applicationset/applicationset.yaml
+        Add a deployment: add an entry to the list, then apply the file again
+                          (nothing watches this file in Git unless another Application does)
+
+        Good for: many similar apps, environments or clusters.
+        Drawback: harder to read, and one template mistake affects every app.
+
+        Other generators can replace the list, for example "git" (one app per folder)
+        or "clusters" (one app per cluster).
+
+---
+
+3. Before using either
+----------------------
+        - The files must be on the main branch in GitHub: Argo CD reads them from there.
+        - The GHCR image must be published and public.
+        - Do not let Flux manage the same deployments.
+
+---
+
+4. Check and remove
+-------------------
+        $ kubectl get applications -n argocd
+
+        Deleting root, an Application or the ApplicationSet does not delete the deployed
+        resources. Deleting root also leaves the child Applications in place.

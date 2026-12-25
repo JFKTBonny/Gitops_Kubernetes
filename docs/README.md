@@ -11,6 +11,7 @@ Run the commands in these notes from the repo root.
 - [Architecture](argo-cd/architecture.txt)
 - [Installation](argo-cd/installation.txt)
 - [Minikube setup with HTTPS ingress](argo-cd/minikube-https-ingress.txt)
+- [App of apps and ApplicationSet](argo-cd/app-patterns.txt)
 
 ## Flux
 - [Notes](flux/notes.txt)

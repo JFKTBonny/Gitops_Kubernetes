@@ -1,0 +1,52 @@
+# ApplicationSet: one template that creates an Application for each entry in the list.
+# Do not use together with ../app-of-apps, which creates the same Applications.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: gitops-k8s
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - list:
+        elements:
+          - name: app-dev
+            path: Kustomize/overlays/development
+            namespace: gitops-k8s-kustomize-dev
+          - name: app-staging
+            path: Kustomize/overlays/staging
+            namespace: gitops-k8s-kustomize-stg
+          - name: app-helm
+            path: Helm
+            namespace: gitops-kubernetes
+            releaseName: gitops-k8s-deployments-helm
+  # Removing an entry or the ApplicationSet leaves the deployed resources running.
+  syncPolicy:
+    preserveResourcesOnDeletion: true
+  template:
+    metadata:
+      name: "{{ .name }}"
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/JFKTBonny/Gitops_Kubernetes.git
+        targetRevision: main
+        path: "{{ .path }}"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{ .namespace }}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+  # Only entries with a releaseName (Helm charts) get Helm settings.
+  templatePatch: |
+    {{- if hasKey . "releaseName" }}
+    spec:
+      source:
+        helm:
+          releaseName: {{ .releaseName }}
+    {{- end }}

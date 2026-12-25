@@ -1,0 +1,20 @@
+# App of apps: apply this file once. Argo CD then creates every Application in applications/.
+# Do not use together with ../applicationset, which creates the same Applications.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/JFKTBonny/Gitops_Kubernetes.git
+    targetRevision: main
+    path: Argo-CD/app-of-apps/applications
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

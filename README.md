@@ -9,7 +9,7 @@ A small Flask app deployed to Kubernetes with Helm and Kustomize, plus notes on 
 | [`app/`](app) | Flask app and its Dockerfile |
 | [`Helm/`](Helm) | Helm chart for the app |
 | [`Kustomize/`](Kustomize) | Kustomize base, with development and staging overlays |
-| [`Argo-CD/`](Argo-CD) | Ingress for the Argo CD UI |
+| [`Argo-CD/`](Argo-CD) | Ingress for the Argo CD UI, plus two optional ways to deploy the apps: [app of apps or ApplicationSet](docs/argo-cd/app-patterns.txt) |
 | [`docs/`](docs/README.md) | Notes and command references for GitOps, Argo CD, Flux, Helm and Kustomize |
 | [`.github/workflows/`](.github/workflows) | CI: builds the image and publishes it to GHCR from `main` |
 
