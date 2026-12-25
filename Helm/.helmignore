@@ -21,3 +21,6 @@
 .idea/
 *.tmproj
 .vscode/
+# Personal notes, not part of the chart
+/Commands.txt
+/notes.txt

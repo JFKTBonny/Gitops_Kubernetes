@@ -38,7 +38,7 @@ jobs:
       - name: Publish the release tag if it is new
         if: github.event_name == 'push'
         run: |
-          VERSION=$(awk -F'"' '/^appVersion:/ {print $2}' Helm/gitops-k8s-deployments-helm/Chart.yaml)
+          VERSION=$(awk -F'"' '/^appVersion:/ {print $2}' Helm/Chart.yaml)
           [ -n "$VERSION" ] || { echo "appVersion not found in Chart.yaml"; exit 1; }
           if OUT=$(docker manifest inspect "$IMAGE:$VERSION" 2>&1); then
             echo "$IMAGE:$VERSION already exists, leaving it unchanged"
